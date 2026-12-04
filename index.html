@@ -1,0 +1,27 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>WebAR Video</title>
+  </head>
+  <body>
+    <main class="landing">
+      <h1>WebAR Video</h1>
+      <button id="start-ar" type="button">Start AR</button>
+    </main>
+    <section id="ar-view" aria-label="Image tracking" hidden>
+      <div id="ar-stage" aria-hidden="true"></div>
+      <div id="scan-guide" aria-hidden="true" hidden></div>
+      <button id="back-ar" type="button">Back</button>
+      <div class="ar-feedback">
+        <div class="ar-media-controls">
+          <button id="play-video" type="button" hidden>Tap to Play</button>
+          <button id="mute-video" type="button" hidden>Mute</button>
+        </div>
+        <p id="ar-status" role="status"></p>
+      </div>
+    </section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
