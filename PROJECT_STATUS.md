@@ -56,3 +56,13 @@
 - The relative production build is ready for HTTPS static hosting. Confirm byte-range behavior on the deployed host and run the physical Android Chrome and iOS Safari checklist in [README.md](README.md#physical-device-checklist-for-step-4).
 - Measure initial load and playback buffering on real mobile networks. Evaluate the proposed 720 × 1280 delivery encode before replacing or publishing a smaller media asset.
 - The user's Step 3 report recorded all 15 functionality tests as passing. Step 4 verification used desktop Chromium automation. Physical mobile compatibility for this revision remains pending.
+
+## Step 5 prepared
+
+- Added `.github/workflows/deploy.yml` with a manual `main` trigger, Node.js 26 LTS, lockfile-based dependency installation, Linux checks for required build files, and separate GitHub Pages upload and deploy jobs.
+- Expanded `.gitignore` for local credentials, temporary files, and build and test output. No tracked dependency directories, generated build files, or obvious credentials were found in the local audit.
+- Confirmed the configured Git remote is `https://github.com/rohiths-cloud/webar-video.git`. The working tree was clean at inspection and `main` matched the local `origin/main` reference.
+- Actionlint 1.7.12 reported zero workflow lint errors. Automated local verification passed with Vite 8.4.1 on Node.js 26.13.0. Vite preview returned HTTP 200 for HTML, bundled code, and target assets, and HTTP 206 with `video/mp4` for a byte-range request. All three output assets matched the originals byte-for-byte.
+- Headless Chrome exercised the production build at `/webar-video/` with a simulated camera. Image tracking, playback, and both HTTPS CDN requests passed. The source contains no HTTP runtime URLs.
+- The largest Git blob in local history is the 39.2 MiB MP4. It fits GitHub's regular Git file limits. The assets, Vite config, and AR source are unchanged.
+- No commit, push, Pages settings change, or publication was performed. The expected default URL is `https://rohiths-cloud.github.io/webar-video/`. After approval, verify both workflow jobs and the live HTTPS site, then run the physical Android Chrome and iOS Safari checklist.

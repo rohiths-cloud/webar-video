@@ -57,7 +57,7 @@ Browsers can require a new gesture after Start AR. If the play request is reject
 - Initial AR startup requires access to both script hosts. Browser and OS media policies may require another tap after an interruption.
 - A camera permission dialog can remain open after Back until the browser resolves it.
 - Step 4 physical Android Chrome and iOS Safari checks are listed below.
-- Multiple videos, random selection, and GitHub Pages deployment are future work. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification results.
+- GitHub Pages publication is pending approval. See [deployment instructions](#github-pages-deployment) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Mobile compatibility and performance
 
@@ -96,3 +96,33 @@ Run the checklist on Android Chrome and iOS Safari and record device, OS, browse
 ### Step 4 verification and limitations
 
 Desktop Chromium automation used mobile-sized viewports and a simulated camera with the supplied target. It exercised rotation, intrinsic camera size changes, background and foreground behavior, playback and cleanup, autoplay denial, and camera, target, network and video error paths. It measured zero live TensorFlow tensors and data buffers after two sessions and a camera-size change. TensorFlow retained a reusable free GPU pool. Physical Android and iOS behavior, safe areas on real devices, and throughput under a real mobile connection remain to be verified.
+
+## GitHub Pages deployment
+
+The workflow in `.github/workflows/deploy.yml` is a manual **Actions** run from `main`. It uses Node.js 26 LTS and `npm ci`, builds with Vite, checks the required output paths on Linux, and uploads `dist/` to GitHub Pages. A separate job deploys the artifact with GitHub's Pages permissions and exposes the resulting URL. Vite uses `base: './'`, and the app resolves the target, image, and MP4 relative to that base. [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+### Publish after approval
+
+The expected address for the configured `origin` is `https://rohiths-cloud.github.io/webar-video/`, assuming the default Pages domain. Publishing makes the app and all three custom assets available to site visitors. Review and approve them for public access before pushing or running the workflow.
+
+1. Review the changes and run these commands from `main` after approval.
+
+   ```powershell
+   git status --short --branch
+   git remote -v
+   git add .gitignore .github/workflows/deploy.yml README.md PROJECT_STATUS.md
+   git commit -m "Prepare GitHub Pages deployment"
+   git push origin main
+   ```
+
+   If the branch is protected, push an approved feature branch and merge through the repository's pull request process.
+
+2. In the GitHub repository, open **Settings → Pages**. Under **Build and deployment**, choose **GitHub Actions** as the source. Enable **Enforce HTTPS** when available. [Configure a publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Configure HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+3. In **Actions → Deploy WebAR to GitHub Pages**, choose **Run workflow** and select `main`. Wait for both jobs to succeed, then open the URL reported by the deployment job. Future releases use the same manual run.
+4. At the deployed HTTPS URL, verify the landing page, image, MindAR target, both external scripts, and MP4. Check for console errors and confirm the MP4 responds with `video/mp4` and HTTP `206` for a byte-range request. Run the [physical-device checklist](#physical-device-checklist-for-step-4) on Android Chrome and iOS Safari.
+
+### Repository and asset checks
+
+The MP4 is the largest tracked file at 39.2 MiB. It is below GitHub's 50 MiB Git warning and 100 MiB blocking thresholds. The GitHub web uploader has a 25 MiB limit, so use Git for changes to this asset. All three originals are tracked at their exact case-sensitive paths and copied to `dist/assets/`. Keep generated output, dependencies, local environment files, credentials, and temporary files out of commits. [GitHub file limits](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+
+Local verification covered the production build, HTTP preview and MP4 byte ranges, and the `/webar-video/` path in headless Chrome with a simulated camera. The GitHub Actions run and live Pages URL remain to be verified after publication approval.
