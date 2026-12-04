@@ -1,5 +1,8 @@
 ﻿import { createMindarTracker } from './mindar-tracker.js';
 import { attachVideoOverlay } from './video-overlay.js';
+import { createEmojiFactory } from './emoji/emoji-factory.js';
+import { createEmojiFountainController } from './emoji/fountain-controller.js';
+import { createSimulatedSurface } from './emoji/simulated-surface.js';
 
 const AFRAME_URL = 'https://aframe.io/releases/1.5.0/aframe.min.js';
 const MINDAR_URL = 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js';
@@ -146,11 +149,77 @@ export function createArSession(host, overlayVideo, onState) {
   let tracker;
   let resizeObserver;
   let disposeOverlay;
+  let surface;
+  let factory;
+  let fountain;
+  let fountainAttempted = false;
+  let tracked = false;
+  let playbackState = 'idle';
+  let lastFrame;
+
+  const fountainCanRun = () => !signal.aborted && tracked && !document.hidden &&
+    playbackState === 'playing' && !overlayVideo.paused && !overlayVideo.ended;
+
+  function suspendFountain() {
+    fountain?.setRunning(false);
+    lastFrame = undefined;
+  }
+
+  function setPlaybackState(state) {
+    playbackState = state;
+    if (!fountainCanRun()) suspendFountain();
+  }
+
+  function setTrackingState(state) {
+    tracked = state === 'detected';
+    if (!tracked) suspendFountain();
+    onState(state);
+  }
+
+  function renderFrame(time, frame) {
+    if (signal.aborted) return;
+    if (fountainCanRun()) {
+      if (!fountainAttempted) {
+        fountainAttempted = true;
+        try {
+          const { THREE } = window.AFRAME;
+          factory = createEmojiFactory(THREE);
+          fountain = createEmojiFountainController(THREE, factory, surface);
+          fountain.root.add(new THREE.HemisphereLight(0xfff5e8, 0x7785a8, 0.95));
+          const light = new THREE.DirectionalLight(0xfff0e2, 0.95);
+          light.position.set(-0.7, 0.8, 1.5);
+          fountain.root.add(light, light.target);
+          anchor.setObject3D('emoji-fountain', fountain.root);
+        } catch (error) {
+          fountain?.dispose();
+          fountain = undefined;
+          factory?.dispose();
+          factory = undefined;
+          console.warn('Could not initialize the emoji fountain; continuing video playback.', error);
+        }
+      }
+      if (fountain) {
+        fountain.setRunning(true);
+        if (lastFrame !== undefined) fountain.update((time - lastFrame) / 1000);
+        lastFrame = time;
+      }
+    } else {
+      suspendFountain();
+    }
+    scene.render(time, frame);
+  }
 
   function stop() {
     if (signal.aborted) return;
     lifetime.abort();
     resizeObserver?.disconnect();
+    if (fountain) {
+      anchor.removeObject3D('emoji-fountain');
+      fountain.dispose();
+    }
+    factory?.dispose();
+    fountain = undefined;
+    factory = undefined;
     disposeOverlay?.();
     stream?.getTracks().forEach((track) => track.stop());
     if (video) {
@@ -191,11 +260,14 @@ export function createArSession(host, overlayVideo, onState) {
     if (!scene.hasLoaded) {
       await waitForEvent(scene, 'loaded', signal, 15000);
     }
-    disposeOverlay = attachVideoOverlay(anchor, overlayVideo, target.width / target.height, signal);
+    const aspect = target.width / target.height;
+    surface = createSimulatedSurface(aspect);
+    disposeOverlay = attachVideoOverlay(anchor, overlayVideo, aspect, signal);
+    anchor.getObject3D('video-overlay').position.z = surface.videoZ;
     const targetComponent = anchor.components['mindar-image-target'];
     targetComponent.setupMarker([target.width, target.height]);
-    anchor.addEventListener('targetFound', () => onState('detected'), { signal });
-    anchor.addEventListener('targetLost', () => onState('lost'), { signal });
+    anchor.addEventListener('targetFound', () => setTrackingState('detected'), { signal });
+    anchor.addEventListener('targetLost', () => setTrackingState('lost'), { signal });
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -260,7 +332,7 @@ export function createArSession(host, overlayVideo, onState) {
       if (!tracker || video.width !== video.videoWidth || video.height !== video.videoHeight) {
         tracker?.dispose();
         anchor.object3D.visible = false;
-        if (tracker) onState('scanning');
+        if (tracker) setTrackingState('scanning');
         video.width = video.videoWidth;
         video.height = video.videoHeight;
         tracker = createMindarTracker(video, target.buffer, targetIndex, (matrix) => {
@@ -279,13 +351,13 @@ export function createArSession(host, overlayVideo, onState) {
         tracker?.suspend();
         anchor.object3D.visible = false;
         pauseScene();
-        onState('suspended');
+        setTrackingState('suspended');
         return;
       }
 
       scene.play();
-      scene.renderer.setAnimationLoop(scene.render);
-      onState('scanning');
+      scene.renderer.setAnimationLoop(renderFrame);
+      setTrackingState('scanning');
       updateCamera();
       if (signal.aborted) return;
       tracker?.resume();
@@ -317,5 +389,5 @@ export function createArSession(host, overlayVideo, onState) {
     updateVisibility();
   }
 
-  return { start, stop };
+  return { start, stop, setPlaybackState };
 }

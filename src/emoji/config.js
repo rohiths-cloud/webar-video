@@ -1,0 +1,55 @@
+export const emojis = [
+  ['HEART_EYES', 'Heart Eyes'],
+  ['CRYING_FACE', 'Crying Face'],
+  ['HEALING_HEART', 'Healing Heart'],
+  ['WHITE_HEART', 'White Heart'],
+  ['HOLDING_BACK_TEARS', 'Holding Back Tears'],
+  ['PLEADING_FACE', 'Pleading Face'],
+  ['HEART_HANDS', 'Heart Hands'],
+  ['SMILING_WITH_HEARTS', 'Smiling Face with Hearts'],
+  ['PINK_HEART', 'Pink Heart'],
+  ['RED_HEART', 'Red Heart'],
+  ['TWO_HEARTS', 'Two Hearts'],
+  ['GROWING_HEART', 'Growing Heart'],
+].map(([id, name]) => ({
+  id, name, enabled: true, weight: 1, scale: 1, collisionRadius: 0.5,
+  rotation: 1,
+}));
+
+export const fountainDefaults = {
+  spawnRate: 4,
+  maxActive: 25,
+  lifetime: 5,
+  // Distances are fractions or multiples of the target's width.
+  launchNormal: [0.72, 1.05],
+  launchOutward: [0.19, 0.39],
+  launchAlongEdge: 0.16,
+  gravity: 2.5,
+  restitution: 0.45,
+  minSize: 0.06,
+  maxSize: 0.12,
+  spinSpeed: 3.4,
+  impactFriction: 0.24,
+  slideFriction: 3.1,
+  impactAngularDamping: 0.30,
+  rollingAngularDamping: 3.5,
+  restSpeed: 0.10,
+  sleepSpeed: 0.012,
+  fadeFraction: 0.28,
+  minimumScale: 0.22,
+  spawnGap: 0.025,
+  spawnEdgeSpan: 0.72,
+  step: 1 / 120,
+  maxDelta: 0.10,
+  contactShadows: true,
+  shadowRange: 0.17,
+};
+
+export const surfaceDefaults = {
+  widthMultiplier: 4,
+  heightMultiplier: 4,
+  offsetX: 0,
+  offsetY: 0,
+  offsetZ: 0,
+  videoLift: 0.001,
+};

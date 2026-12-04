@@ -73,6 +73,7 @@ startButton.addEventListener('click', async () => {
   const playback = createVideoPlayback(videoSource, host, (next) => {
     if (session !== current) return;
     mediaState = next;
+    ar.setPlaybackState(next.state);
     render();
   });
   const ar = createArSession(host, playback.video, (state, message) => {

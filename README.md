@@ -20,6 +20,33 @@ npm.cmd run preview
 
 The static build is in `dist/`. Vite's relative base and the app's base-relative asset URLs support hosting under a repository subpath.
 
+## Phase 1.1 emoji fountain
+
+Lay the printed target **flat on a table, image side up**. Start AR and aim at the image. The fountain emits from just beyond the top and side edges while the video plays. An invisible target-relative rectangle acts as the table. This design supersedes the physical-plane investigation and avoids a second tracking pipeline. The existing MindAR session supplies the only pose and camera stream.
+
+The anchor's local XY plane is the image, centered at the origin. One unit is the target width, and the target height is its image height divided by its width. Positive Z points out of the print and gravity acts along negative Z. The default surface is four times the target's width and height at Z = 0. The video sits 0.001 target widths above it. Settings in `src/emoji/config.js` control surface dimensions and offset, video lift, spawn rate, size, lifetime, launch velocity, gravity, friction, bounce, spin, fade, particle cap, and contact shadows. Spatial settings use target widths and seconds.
+
+Defaults are **4 emojis per second**, **25 slots**, a **5-second lifetime**, **0.45 restitution**, and **6–12% of target width** for diameter. Gravity is 2.5 target widths/s² and normal launch speed is 0.72–1.05 target widths/s. The fixed 120 Hz simulation resolves radius-aware contact within the bounded rectangle. Particles beyond the edges can fall and expire. Short contacts settle into damped sliding and rolling. The fountain freezes and hides on target loss, buffering, pause, or tab hide, and resumes only while tracking and playback are active. Looping keeps the same pool. Back releases the pool and session graphics resources.
+
+The 12 enabled, equally weighted models are **Heart Eyes**, **Crying Face**, **Healing Heart**, **White Heart**, **Holding Back Tears**, **Pleading Face**, **Heart Hands**, **Smiling Face with Hearts**, **Pink Heart**, **Red Heart**, **Two Hearts**, and **Growing Heart**. The factory builds indexed meshes from spherical primitives, inflated heart geometry, and rounded curves. It batches each model by material and shares the cached buffers and palette across the 25 slots. An opacity palette lets each particle fade independently. Optional contact shadows use one instanced draw call and no shadow maps.
+
+The simulated rectangle follows the image if the paper moves or tilts. Results look most natural with a flat, stationary print and enough table around it. The effect has no physical table-edge measurement or camera-scene occlusion. Tilting the print also tilts apparent gravity. Check particle contrast, restart behavior, and performance on physical Android and iOS devices before deployment.
+
+### Emoji development preview
+
+Run `npm.cmd run dev` and open `http://localhost:5173/dev/emoji/`. Select any model to see its name, identifier, rotating mesh, and rendering cost. **Pause motion** holds the view. **Fountain simulation** runs the production physics against a visible development surface and a stand-in video panel. Tune spawn rate, gravity, restitution, lifetime, and the particle cap in the preview. The public build excludes the preview and its controls.
+
+### Local verification
+
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:browser
+npm.cmd run preview -- --base /webar-video/
+```
+
+Open `http://localhost:4173/webar-video/` for manual production-style verification. The browser suite uses installed Chrome, Edge, or Chromium and a simulated camera. Set `CHROME_PATH` if the executable is in a different location. For phone tests, serve the built output over a trusted HTTPS origin and follow the [Phase 1.1 checklist](PROJECT_STATUS.md#phase-11-simulated-table-implementation). Publish only after approval using the existing GitHub Pages workflow.
+
 ## Assets
 
 | Path | Format |
