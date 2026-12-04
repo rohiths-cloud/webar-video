@@ -57,7 +57,7 @@ Browsers can require a new gesture after Start AR. If the play request is reject
 - Initial AR startup requires access to both script hosts. Browser and OS media policies may require another tap after an interruption.
 - A camera permission dialog can remain open after Back until the browser resolves it.
 - Step 4 physical Android Chrome and iOS Safari checks are listed below.
-- GitHub Pages publication is pending approval. See [deployment instructions](#github-pages-deployment) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
+- The app is live on GitHub Pages. See [deployment instructions](#github-pages-deployment) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Mobile compatibility and performance
 
@@ -81,7 +81,7 @@ The page requests its JavaScript, CSS, target JPEG, compiled target and MP4 from
 
 ### Deployment readiness
 
-The production build and Vite preview passed. Relative URLs were exercised under a repository-style subpath. The build can be deployed to an HTTPS static host such as GitHub Pages. Verify the deployed path, `video/mp4` response type, and byte-range support on the selected host, then complete the physical-device checklist. This project has yet to be deployed as part of Step 4.
+The production build and Vite preview passed. Relative URLs were exercised under a repository-style subpath. The build can be deployed to an HTTPS static host such as GitHub Pages. Verify the deployed path, `video/mp4` response type, and byte-range support on the selected host, then complete the physical-device checklist. Step 5 deployed the site and verified those server responses.
 
 ### Physical-device checklist for Step 4
 
@@ -99,11 +99,15 @@ Desktop Chromium automation used mobile-sized viewports and a simulated camera w
 
 ## GitHub Pages deployment
 
+**Live application** [WebAR Video](https://rohiths-cloud.github.io/webar-video/). The latest app deployment passed both GitHub Actions jobs. [Deployment run](https://github.com/rohiths-cloud/webar-video/actions/runs/47396750405)
+
+The published image, MindAR target, and MP4 match the source assets. The live site served the MP4 as `video/mp4` and supported byte-range requests. Headless Chrome verified tracking and playback using a simulated camera. The Android Chrome and iOS Safari device checks remain pending.
+
 The workflow in `.github/workflows/deploy.yml` is a manual **Actions** run from `main`. It uses Node.js 26 LTS and `npm ci`, builds with Vite, checks the required output paths on Linux, and uploads `dist/` to GitHub Pages. A separate job deploys the artifact with GitHub's Pages permissions and exposes the resulting URL. Vite uses `base: './'`, and the app resolves the target, image, and MP4 relative to that base. [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ### Publish after approval
 
-The expected address for the configured `origin` is `https://rohiths-cloud.github.io/webar-video/`, assuming the default Pages domain. Publishing makes the app and all three custom assets available to site visitors. Review and approve them for public access before pushing or running the workflow.
+The verified address for the configured `origin` is `https://rohiths-cloud.github.io/webar-video/`. Publishing makes the app and all three custom assets available to site visitors. Review and approve them for public access before pushing or running the workflow.
 
 1. Review the changes and run these commands from `main` after approval.
 
@@ -125,4 +129,4 @@ The expected address for the configured `origin` is `https://rohiths-cloud.githu
 
 The MP4 is the largest tracked file at 39.2 MiB. It is below GitHub's 50 MiB Git warning and 100 MiB blocking thresholds. The GitHub web uploader has a 25 MiB limit, so use Git for changes to this asset. All three originals are tracked at their exact case-sensitive paths and copied to `dist/assets/`. Keep generated output, dependencies, local environment files, credentials, and temporary files out of commits. [GitHub file limits](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 
-Local verification covered the production build, HTTP preview and MP4 byte ranges, and the `/webar-video/` path in headless Chrome with a simulated camera. The GitHub Actions run and live Pages URL remain to be verified after publication approval.
+Local verification covered the production build, HTTP preview and MP4 byte ranges, and the `/webar-video/` path in headless Chrome with a simulated camera. The live deployment was verified as described above.
